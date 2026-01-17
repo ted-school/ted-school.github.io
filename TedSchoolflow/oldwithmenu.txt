@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SchoolFlow OS | Enterprise Edition</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Nunito:wght@400;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. CORE VARIABLES & RESET
+           ========================================= */
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-body: #f3f4f6;
+            --bg-panel: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+            --blur: blur(12px);
+            --font-main: 'Inter', sans-serif;
+        }
+
+        /* THEME: ELEMENTARY (RAINBOW) */
+        [data-theme="elementary"] {
+            --primary: #FF9800;
+            --primary-dark: #F57C00;
+            --secondary: #00BCD4;
+            --bg-body: #FFFDE7;
+            --bg-panel: #FFFFFF;
+            --text-main: #3E2723;
+            --font-main: 'Nunito', sans-serif;
+            --radius-md: 25px;
+            --border: #FFCC80;
+        }
+
+        /* THEME: HIGH SCHOOL (CYBER/CRYSTAL) */
+        [data-theme="high"] {
+            --primary: #D4AF37; /* Gold */
+            --primary-dark: #B4941F;
+            --secondary: #DC143C; /* Crimson */
+            --bg-body: #050505;
+            --bg-panel: rgba(20, 20, 20, 0.8);
+            --text-main: #E5E7EB;
+            --text-muted: #9CA3AF;
+            --border: rgba(212, 175, 55, 0.2);
+            --glass-bg: rgba(0, 0, 0, 0.7);
+            --glass-border: 1px solid rgba(212, 175, 55, 0.15);
+            --font-main: 'Orbitron', sans-serif;
+            --radius-md: 4px;
+        }
+        [data-theme="high"] h1, [data-theme="high"] h2, [data-theme="high"] .stat-value { color: var(--primary); text-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+        [data-theme="high"] .card:hover { border: 1px solid var(--primary); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+
+        /* General Reset */
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* =========================================
+           2. LAYOUT & UI COMPONENTS
+           ========================================= */
+
+        /* Layout */
+        .app-container { display: none; height: 100vh; }
+        .desktop-layout { display: flex; flex-direction: row; }
+        .sidebar { width: 300px; padding: 25px 20px; overflow-y: auto; transition: all 0.4s; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; background: var(--bg-body); }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.4s ease-out; }
+        .card { padding: 25px; margin-bottom: 20px; border-radius: var(--radius-md); background: var(--bg-panel); box-shadow: var(--shadow-sm); transition: all 0.3s; border: 1px solid transparent; }
+        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .grid-layout { display: grid; gap: 25px; margin-top: 25px; }
+
+        /* Glass Panel Styling for Middle/High */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: var(--glass-border);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Inputs & Selects */
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 1rem; color: var(--text-main); background: var(--bg-panel); transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.2);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+
+        /* Buttons */
+        button, .btn-hover {
+            border: none; padding: 12px 24px; border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(79,70,229,0.3); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-secondary { background: var(--border); color: var(--text-main); }
+        .btn-secondary:hover { background: rgba(0,0,0,0.1); }
+        .btn-danger { background: var(--danger); color: white; }
+
+        /* Profile & Avatar */
+        .avatar-circle { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); transition: all 0.4s; }
+        .profile-section { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; cursor: pointer; }
+        .profile-section:hover .avatar-circle { transform: scale(1.1); border-color: var(--secondary); }
+        .notification-badge { background: var(--danger); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; justify-content: center; align-items: center; font-size: 0.7rem; margin-left: auto; font-weight: 700; }
+
+        /* Navigation */
+        .nav-item { padding: 14px 18px; margin: 6px 0; border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 12px; font-weight: 500; position: relative; }
+        .nav-item:hover { background: rgba(0,0,0,0.05); transform: translateX(5px); }
+        .nav-item.active { background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-md); }
+
+        /* Stats & Charts (CSS only) */
+        .stat-card { text-align: center; padding: 25px; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; margin: 10px 0; color: var(--primary); }
+        .chart-container { height: 150px; display: flex; align-items: flex-end; justify-content: space-around; padding: 10px 0; background: var(--bg-body); border-radius: var(--radius-sm); }
+        .chart-bar { width: 15%; background: var(--primary); border-radius: 4px 4px 0 0; transition: height 0.5s ease; }
+        .chart-bar[data-score="1"] { height: 20%; background: var(--success); }
+        .chart-bar[data-score="2"] { height: 45%; background: var(--warning); }
+        .chart-bar[data-score="3"] { height: 70%; background: var(--secondary); }
+        .chart-bar[data-score="4"] { height: 95%; background: var(--primary); }
+
+        /* Toasts (Notifications) */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; }
+        .toast {
+            background: var(--bg-panel); color: var(--text-main); padding: 15px 20px; border-radius: var(--radius-md); margin-bottom: 10px; box-shadow: var(--shadow-lg); min-width: 250px; animation: fadeIn 0.5s ease-out; display: flex; align-items: center; gap: 10px; border-left: 5px solid;
+        }
+        .toast-success { border-color: var(--success); }
+        .toast-info { border-color: var(--primary); }
+        .toast-danger { border-color: var(--danger); }
+
+        /* Store/Inventory */
+        .item-card { text-align: center; padding: 20px; border-radius: var(--radius-md); background: rgba(0,0,0,0.05); cursor: pointer; transition: all 0.3s; }
+        .item-card:hover { background: rgba(0,0,0,0.1); }
+        .coin-value { font-weight: 700; color: var(--warning); margin-top: 10px; }
+        .icon-coin { color: var(--warning); font-size: 1.1rem; }
+
+        /* Tasks List */
+        .task-item { display: flex; align-items: center; padding: 15px; margin-bottom: 10px; border-radius: var(--radius-md); background: rgba(0,0,0,0.05); cursor: pointer; transition: background 0.3s; }
+        .task-item:hover { background: rgba(0,0,0,0.1); }
+        .task-checkbox { width: 20px; height: 20px; border: 2px solid var(--primary); border-radius: 4px; margin-right: 15px; display: flex; justify-content: center; align-items: center; transition: all 0.3s; }
+        .task-checkbox.checked { background: var(--success); border-color: var(--success); }
+        .task-checkbox.checked:after { content: "✓"; color: white; font-size: 14px; }
+        .task-info { flex: 1; }
+        .task-title { font-weight: 600; }
+        .task-meta { font-size: 0.8rem; opacity: 0.7; }
+        .task-priority { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+        .priority-high { background: var(--danger); color: white; }
+        .priority-middle { background: var(--warning); color: var(--text-main); }
+        .priority-low { background: var(--success); color: white; }
+
+        /* Chat */
+        .chat-container { min-height: 500px; }
+        #chat-box { display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 15px; border-radius: 18px; max-width: 70%; position: relative; font-size: 0.95rem; }
+        .msg-other { background: var(--border); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-own { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg-sender { font-weight: 600; font-size: 0.8rem; opacity: 0.8; margin-bottom: 3px; }
+        .msg-own .msg-sender { display: none; }
+        .msg-time { position: absolute; bottom: 3px; right: 8px; font-size: 0.65rem; opacity: 0.6; }
+
+        /* Modals */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--bg-panel); padding: 40px; border-radius: var(--radius-lg); max-width: 500px; width: 90%; position: relative; box-shadow: var(--shadow-lg); animation: fadeIn 0.4s ease-out; }
+        .modal-close { position: absolute; top: 15px; right: 15px; font-size: 1.5rem; cursor: pointer; opacity: 0.5; transition: opacity 0.3s; }
+        .modal-close:hover { opacity: 1; }
+
+        /* Search Box */
+        .search-container { position: relative; max-width: 500px; }
+        .search-box { padding-right: 40px; }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+
+        /* Resources Cards */
+        .resource-card {
+            padding: 20px; border-radius: var(--radius-md); text-align: center;
+        }
+        .resource-icon { font-size: 3rem; margin-bottom: 10px; }
+        .resource-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 5px; }
+        .resource-meta { font-size: 0.85rem; opacity: 0.7; margin-bottom: 15px; }
+
+    </style>
+</head>
+<body data-theme="auto">
+
+<div id="auth-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="auth-box" style="width: 520px; max-width: 95%; padding: 45px; background: white; border-radius: 24px; text-align: center; color: #333; box-shadow: 0 25px 80px rgba(0,0,0,0.4);">
+        <div style="font-size: 4rem; margin-bottom: 15px; animation: pulse 2s infinite;">🎓</div>
+        <h1 style="color:#667eea; margin: 15px 0; font-family: 'Nunito', sans-serif; font-size: 2.2rem;">SchoolFlow OS</h1>
+        <p style="color: #666; margin-bottom: 35px; font-size: 0.95rem; font-weight: 500;">Корпоративная платформа для образования v4.0</p>
+        
+        <div id="login-form">
+            <h3 style="margin-bottom: 25px; font-size: 1.3rem; color: #333;">Вход в систему</h3>
+            <input type="text" id="l-name" placeholder="👤 Ваше имя" style="margin:12px 0;">
+            <input type="text" id="l-id" placeholder="🔑 Ваш ID">
+            <button onclick="handleLogin()" class="btn-primary btn-hover" style="width:100%; padding:16px; margin-top: 15px; font-size: 1.05rem;">Войти</button>
+            
+            <p style="cursor:pointer; color:#666; margin-top: 25px;" onclick="toggleAuth('register')">Нет аккаунта? <span style="color:#667eea; font-weight: 700;">Регистрация</span></p>
+        </div>
+        <div id="register-form" style="display:none;">
+            <h3 style="margin-bottom: 25px; font-size: 1.3rem;">Создать профиль</h3>
+            <input type="text" id="r-name" placeholder="👤 Имя Фамилия" style="margin:10px 0;">
+            <select id="r-role" onchange="checkRole()">
+                <option value="student">🎒 Я Ученик</option>
+                <option value="teacher">👨‍🏫 Я Учитель</option>
+            </select>
+            <input type="text" id="r-class" placeholder="📚 Класс (5А, 10Б)">
+            <input type="password" id="r-master" placeholder="🔐 Код учителя/администратора" style="display:none; border:2px solid #ff5252;">
+            <button onclick="handleRegister()" class="btn-primary btn-hover" style="width:100%; padding:16px; margin-top: 18px;">✨ Создать</button>
+            <p style="cursor:pointer; color:#666; margin-top: 25px;" onclick="toggleAuth('login')">Есть ID? <span style="color:#667eea; font-weight: 700;">Войти</span></p>
+        </div>
+    </div>
+</div>
+
+<div id="app" class="app-container desktop-layout">
+
+    <div class="sidebar">
+        <div class="profile-section" onclick="showProfile()">
+            <img src="" id="current-avatar" class="avatar-circle">
+            <div style="flex: 1;">
+                <div id="u-name" style="font-weight:700; font-size: 1.1rem;">Имя</div>
+                <div id="u-class" style="font-size:0.85rem; opacity:0.8; margin-top: 2px;">Класс</div>
+                <div id="u-role-badge" style="font-size:0.75rem; margin-top: 4px; padding: 2px 8px; background: var(--secondary); color: white; border-radius: 10px; display: inline-block;">Ученик</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--bg-body); border-radius: var(--radius-md);">
+            <i class="fas fa-coins icon-coin"></i>
+            <span style="font-size: 1.2rem; font-weight: 800; margin-left: 10px;">Баланс: <span id="user-coins">0</span></span>
+        </div>
+
+        <div class="nav-item active btn-hover" onclick="nav('dashboard')"><i class="fas fa-home"></i> <span>Главная</span></div>
+        <div class="nav-item btn-hover" onclick="nav('library')"><i class="fas fa-book"></i> <span>Библиотека</span></div>
+        <div class="nav-item btn-hover" onclick="nav('games')"><i class="fas fa-gamepad"></i> <span>Игры</span></div>
+        <div class="nav-item btn-hover" onclick="nav('tasks')"><i class="fas fa-tasks"></i> <span>Задания</span><span id="tasks-badge" class="notification-badge" style="display:none;"></span></div>
+        <div class="nav-item btn-hover" onclick="nav('chat')"><i class="fas fa-comments"></i> <span>Чат класса</span></div>
+        <div class="nav-item btn-hover" onclick="nav('shop')"><i class="fas fa-store"></i> <span>Магазин</span></div>
+        <div class="nav-item btn-hover" onclick="nav('inventory')"><i class="fas fa-archive"></i> <span>Инвентарь</span></div>
+        <div class="nav-item btn-hover" onclick="nav('rating')"><i class="fas fa-trophy"></i> <span>Рейтинг</span></div>
+        <div class="nav-item btn-hover" id="nav-teacher" style="display:none;" onclick="nav('teacher')"><i class="fas fa-chalkboard-teacher"></i> <span>Панель учителя</span></div>
+
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);">
+            <div class="nav-item btn-hover" onclick="showSettings()" style="opacity: 0.8;"><i class="fas fa-cog"></i> <span>Настройки</span></div>
+            <div class="nav-item btn-hover" onclick="logout()" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i> <span>Выход из OS</span></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div id="dashboard" class="screen active">
+            <h1 id="welcome-msg" style="margin-bottom: 30px;">Добро пожаловать в SchoolFlow OS!</h1>
+
+            <div class="grid-layout" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <div class="stat-card card">
+                    <div class="stat-value" id="dash-score">0</div>
+                    <div class="stat-label">Рейтинговых Баллов</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-value" id="dash-coins">0</div>
+                    <div class="stat-label">SchoolCoins <i class="fas fa-coins icon-coin"></i></div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-value" id="dash-tasks">0</div>
+                    <div class="stat-label">Выполнено Заданий</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="stat-value" id="dash-books">0</div>
+                    <div class="stat-label">Прочитано Ресурсов</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">📈 Прогресс за последнюю неделю</h3>
+                <div class="chart-container" id="weekly-chart">
+                    <div class="chart-bar" style="width: 14%;" data-score="1" title="Пн"></div>
+                    <div class="chart-bar" style="width: 14%;" data-score="2" title="Вт"></div>
+                    <div class="chart-bar" style="width: 14%;" data-score="3" title="Ср"></div>
+                    <div class="chart-bar" style="width: 14%;" data-score="4" title="Чт"></div>
+                    <div class="chart-bar" style="width: 14%;" data-score="2" title="Пт"></div>
+                    <div class="chart-bar" style="width: 14%;" data-score="1" title="Сб"></div>
+                </div>
+                <div style="display: flex; justify-content: space-around; font-size: 0.8rem; margin-top: 10px;">
+                    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="library" class="screen">
+            <h2 style="margin-bottom: 10px;">📚 Библиотека и Ресурсы</h2>
+            <p style="opacity: 0.7; margin-bottom: 30px;" id="lib-tier-desc">Персонализированная подборка</p>
+
+            <div class="search-container" style="margin-bottom: 20px;">
+                <input type="text" class="search-box" id="lib-search" placeholder="Поиск по предметам и темам..." onkeyup="searchContent('lib')">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <div class="grid-layout" id="library-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));"></div>
+        </div>
+
+        <div id="games" class="screen">
+            <h2 style="margin-bottom: 10px;">🎮 Тренажеры и Игровая зона</h2>
+            <p style="opacity: 0.7; margin-bottom: 30px;">Обучающие симуляции для всех предметов</p>
+
+            <div class="search-container" style="margin-bottom: 20px;">
+                <input type="text" class="search-box" id="game-search" placeholder="Поиск игр..." onkeyup="searchContent('game')">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+
+            <div class="grid-layout" id="games-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));"></div>
+        </div>
+
+        <div id="tasks" class="screen">
+            <h2 style="margin-bottom: 30px;">📋 Мои Актуальные Задания</h2>
+
+            <div style="margin-bottom: 20px;">
+                <button onclick="filterTasks('all')" class="btn-secondary btn-hover" style="margin-right: 10px;">Все</button>
+                <button onclick="filterTasks('active')" class="btn-secondary btn-hover" style="margin-right: 10px;">Активные</button>
+                <button onclick="filterTasks('completed')" class="btn-secondary btn-hover">Выполненные</button>
+            </div>
+
+            <div class="card">
+                <div id="tasks-list"></div>
+            </div>
+        </div>
+
+        <div id="chat" class="screen">
+            <h2 style="margin-bottom: 20px;">💬 Общий Чат Класса/Потока</h2>
+            <div class="card chat-container" style="display: flex; flex-direction: column; height: 70vh; padding: 0;">
+                <div id="chat-box" style="flex:1; overflow-y:auto; padding:20px;"></div>
+                <div style="display:flex; gap:10px; padding:15px; border-top: 1px solid var(--border);">
+                    <input type="text" id="chat-input" placeholder="Напишите сообщение..." onkeydown="if(event.key === 'Enter') sendMsg()" style="flex:1; padding:12px; border-radius: 25px;">
+                    <button onclick="sendMsg()" class="btn-primary btn-hover" style="padding:12px 24px; border-radius: 25px;"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="shop" class="screen">
+            <h2 style="margin-bottom: 30px;">🛍️ Магазин SchoolFlow OS</h2>
+            <p style="opacity: 0.8; margin-bottom: 15px;">Потратьте SchoolCoins на улучшения профиля и темы!</p>
+
+            <div class="grid-layout" id="shop-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                </div>
+        </div>
+
+        <div id="inventory" class="screen">
+            <h2 style="margin-bottom: 30px;">📦 Мой Инвентарь</h2>
+            <p style="opacity: 0.8; margin-bottom: 20px;">Купленные предметы и их применение.</p>
+
+            <div class="card">
+                <h3 style="margin-bottom: 15px;">Доступные Аватары</h3>
+                <div id="inventory-avatars"></div>
+                <h3 style="margin-top: 25px; margin-bottom: 15px;">Рамки Профиля</h3>
+                <div id="inventory-frames"></div>
+            </div>
+        </div>
+
+        <div id="rating" class="screen">
+            <h2 style="margin-bottom: 30px;">🏆 Глобальный Рейтинг Школы</h2>
+            <div class="card">
+                <div id="rating-list"></div>
+            </div>
+        </div>
+
+        <div id="teacher" class="screen">
+            <h2 style="margin-bottom: 30px;">👨‍💻 Панель Управления (Admin/Teacher)</h2>
+
+            <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 25px;">
+                <div class="admin-stat-box card" style="background: var(--primary);">
+                    <h3>Всего Пользователей</h3>
+                    <p id="admin-user-count">0</p>
+                </div>
+                <div class="admin-stat-box card" style="background: var(--success);">
+                    <h3>Заданий Выполнено</h3>
+                    <p id="admin-tasks-total">0</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 25px;">
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">Журнал Класса</h3>
+                    <div id="teacher-list" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">Создать Глобальное Задание</h3>
+                    <input type="text" id="task-title" placeholder="Название задания">
+                    <textarea id="task-desc" placeholder="Описание задания"></textarea>
+                    <select id="task-tier">
+                        <option value="all">Для всех классов</option>
+                        <option value="elementary">Начальная школа (1-4)</option>
+                        <option value="middle">Средняя школа (5-9)</option>
+                        <option value="high">Старшая школа (10+)</option>
+                    </select>
+                    <select id="task-prio">
+                        <option value="low">Низкий приоритет</option>
+                        <option value="middle">Средний приоритет</option>
+                        <option value="high">Высокий приоритет</option>
+                    </select>
+                    <button onclick="createTask()" class="btn-primary btn-hover" style="width:100%;"><i class="fas fa-plus"></i> Создать задание</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="profile-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-close" onclick="closeModal('profile-modal')">×</div>
+        <h2 style="margin-bottom: 25px; text-align: center;">Профиль Пользователя</h2>
+        <div style="text-align: center; margin-bottom: 25px;">
+            <img src="" id="profile-avatar" class="avatar-circle" style="width: 120px; height: 120px; margin: 0 auto; border-width: 5px;">
+            <h3 id="profile-name" style="margin-top: 15px;"></h3>
+            <p id="profile-class" style="opacity: 0.7;"></p>
+            <div id="profile-role" style="display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 20px; background: rgba(79,70,229,0.1); color: var(--primary); font-weight: 600;"></div>
+        </div>
+        
+        <h4 style="margin: 25px 0 15px;">Выбрать аватар</h4>
+        <div class="grid-layout" style="grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px; margin-top: 0;" id="avatar-selection">
+            </div>
+
+        <h4 style="margin: 25px 0 15px;">Выбрать рамку профиля</h4>
+        <div class="grid-layout" style="grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; margin-top: 0;" id="frame-selection">
+            </div>
+
+        <button onclick="saveProfile()" class="btn-primary btn-hover" style="width: 100%; margin-top: 25px;">Сохранить и Применить</button>
+    </div>
+</div>
+
+<div id="settings-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-close" onclick="closeModal('settings-modal')">×</div>
+        <h2 style="margin-bottom: 25px;">Настройки OS</h2>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Тема оформления (Внешний вид)</label>
+            <select id="settings-theme" onchange="forceTheme(this.value)">
+                <option value="auto">Автоматически (по классу)</option>
+                <option value="elementary">Elementary (Rainbow)</option>
+                <option value="middle">Middle (Glass)</option>
+                <option value="high">High (Cyber)</option>
+            </select>
+        </div>
+
+        <button onclick="closeModal('settings-modal')" class="btn-secondary btn-hover" style="width: 100%;">Закрыть</button>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+    // ==========================================================================================
+    // JS ENGINE V4.0 - DATA, AUTH & CORE LOGIC
+    // ==========================================================================================
+
+    const STORAGE_KEY = 'sf_os_v4_';
+    
+    // --- 1. БАЗА ДАННЫХ ---
+    const DB = {
+        users: JSON.parse(localStorage.getItem(STORAGE_KEY + 'users')) || [],
+        chat: JSON.parse(localStorage.getItem(STORAGE_KEY + 'chat')) || [],
+        tasks: JSON.parse(localStorage.getItem(STORAGE_KEY + 'tasks')) || [],
+        currentUser: null
+    };
+
+    const ASSETS = {
+        avatars: [
+            'https://cdn-icons-png.flaticon.com/512/194/194938.png', 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png',
+            'https://cdn-icons-png.flaticon.com/512/3135/3135715.png', 'https://cdn-icons-png.flaticon.com/512/2815/2815428.png',
+            'https://cdn-icons-png.flaticon.com/512/4333/4333609.png', 'https://cdn-icons-png.flaticon.com/512/924/924915.png'
+        ],
+        frames: [
+            { id: 1, name: "Стандарт", style: "border-color: var(--primary);", cost: 0, initial: true },
+            { id: 2, name: "Золотая", style: "border-color: #FFD700; border-width: 5px;", cost: 500, initial: false },
+            { id: 3, name: "Неоновая", style: "border-color: #00FFFF; border-style: dashed; border-width: 3px;", cost: 1200, initial: false }
+        ],
+        shopItems: [
+            { id: 'avt_01', type: 'avatar', src: 'https://cdn-icons-png.flaticon.com/512/3135/3135768.png', cost: 150, name: 'Гений' },
+            { id: 'avt_02', type: 'avatar', src: 'https://cdn-icons-png.flaticon.com/512/3135/3135789.png', cost: 150, name: 'Художник' },
+            { id: 'frm_02', type: 'frame', name: 'Золотая Рамка', cost: 500, frameId: 2 },
+            { id: 'frm_03', type: 'frame', name: 'Неоновая Рамка', cost: 1200, frameId: 3 }
+        ],
+        books: {
+            elementary: [
+                {t:"Азбука в картинках", cat:"Обучение", pages: 45, icon:"🅰️", score: 10, coins: 5}, {t:"Сказки Пушкина", cat:"Литература", pages: 60, icon:"🏰", score: 15, coins: 8}, {t:"Мир вокруг нас", cat:"Природа", pages: 50, icon:"🌿", score: 12, coins: 6}
+            ],
+            middle: [
+                {t:"Робинзон Крузо", cat:"Приключения", pages: 120, icon:"🏝️", score: 25, coins: 15}, {t:"Гарри Поттер", cat:"Фэнтези", pages: 300, icon:"⚡", score: 40, coins: 25}, {t:"Занимательная Физика", cat:"Наука", pages: 140, icon:"💡", score: 30, coins: 18}
+            ],
+            high: [
+                {t:"Война и Мир", cat:"Классика", pages: 1200, icon:"📖", score: 100, coins: 50}, {t:"Основы Python", cat:"IT", pages: 400, icon:"🐍", score: 60, coins: 35}, {t:"Квантовая Механика", cat:"Наука", pages: 250, icon:"⚛️", score: 70, coins: 40}
+            ]
+        },
+        games: {
+            elementary: [{t:"Учим цвета", cat:"ИЗО", icon:"🎨", score: 10, coins: 5}, {t:"Счет до 100", cat:"Математика", icon:"🔢", score: 12, coins: 6}],
+            middle: [{t:"Гео-Квиз", cat:"География", icon:"🌍", score: 20, coins: 10}, {t:"English Battle", cat:"Языки", icon:"🇬🇧", score: 25, coins: 12}],
+            high: [{t:"Бизнес Симулятор", cat:"Экономика", icon:"📈", score: 50, coins: 30}, {t:"Шахматы Про", cat:"Логика", icon:"♟️", score: 45, coins: 25}]
+        }
+    };
+
+    // Инициализация демо-данных
+    if(DB.users.length === 0) {
+        DB.users.push({
+            id:"007", name:"Админ", role:"admin", classStr:"Admin", tier:"high", score:9999, coins: 5000,
+            avatar: ASSETS.avatars[3], currentFrame: 1, inventory: ['avt_02', 'frm_02', 'frm_03']
+        });
+        DB.users.push({
+            id:"A1B2", name:"Тест", role:"student", classStr:"7A", tier:"middle", score:500, coins: 150,
+            avatar: ASSETS.avatars[1], currentFrame: 1, inventory: ['avt_01']
+        });
+        DB.tasks.push({id: 1, title: "Добро пожаловать!", desc: "Изучите платформу.", tier: "all", priority: "low", completedBy: []});
+        localStorage.setItem(STORAGE_KEY + 'users', JSON.stringify(DB.users));
+        localStorage.setItem(STORAGE_KEY + 'tasks', JSON.stringify(DB.tasks));
+    }
+
+    // --- 2. УТИЛИТЫ ---
+    function saveDB() {
+        localStorage.setItem(STORAGE_KEY + 'users', JSON.stringify(DB.users));
+        localStorage.setItem(STORAGE_KEY + 'tasks', JSON.stringify(DB.tasks));
+        localStorage.setItem(STORAGE_KEY + 'chat', JSON.stringify(DB.chat));
+    }
+
+    function saveUser() {
+        const idx = DB.users.findIndex(u => u.id === DB.currentUser.id);
+        if(idx !== -1) {
+            DB.users[idx] = DB.currentUser;
+            saveDB();
+        }
+        updateProfileUI();
+        renderRating(); 
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'}"></i> <span>${message}</span>`;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = 0;
+            toast.style.transform = 'translateY(-10px)';
+            setTimeout(() => toast.remove(), 500);
+        }, 3000);
+    }
+
+    // --- 3. АВТОРИЗАЦИЯ И ТЕМЫ ---
+    function getTier(classStr) {
+        const num = parseInt(classStr);
+        if(num >= 1 && num <= 4) return 'elementary';
+        if(num >= 5 && num <= 9) return 'middle';
+        if(num >= 10) return 'high';
+        return 'middle';
+    }
+
+    function checkRole() { document.getElementById('r-master').style.display = document.getElementById('r-role').value === 'teacher' || document.getElementById('r-role').value === 'admin' ? 'block' : 'none'; }
+    function toggleAuth(mode) {
+        document.getElementById('login-form').style.display = mode === 'login' ? 'block' : 'none';
+        document.getElementById('register-form').style.display = mode === 'register' ? 'block' : 'none';
+    }
+
+    function handleRegister() {
+        const name = document.getElementById('r-name').value;
+        const role = document.getElementById('r-role').value;
+        const classStr = document.getElementById('r-class').value.toUpperCase();
+        const master = document.getElementById('r-master').value;
+
+        if(role !== 'student' && master !== 'AdGjL13579') return showToast('Неверный код администратора/учителя!', 'danger');
+        if(!name || !classStr) return showToast('Заполните все поля!', 'danger');
+
+        const id = Math.random().toString(36).substr(2, 4).toUpperCase();
+        const tier = getTier(classStr);
+        
+        const newUser = {
+            id, name, role, classStr, tier, 
+            score: 0, coins: 0, tasksDone: 0, booksRead: 0, gamesPlayed: 0,
+            avatar: ASSETS.avatars[tier === 'elementary' ? 0 : 2],
+            currentFrame: 1,
+            inventory: []
+        };
+        
+        DB.users.push(newUser);
+        saveDB();
+        showToast(`✅ Регистрация успешна! ID: ${id}`, 'success');
+        login(newUser);
+    }
+
+    function handleLogin() {
+        const name = document.getElementById('l-name').value;
+        const id = document.getElementById('l-id').value;
+        const user = DB.users.find(u => u.name === name && u.id === id);
+        
+        if(user) login(user);
+        else showToast('❌ Ошибка входа. Проверьте Имя и ID.', 'danger');
+    }
+
+    function login(user) {
+        DB.currentUser = user;
+        document.getElementById('auth-overlay').style.display = 'none';
+        document.querySelector('.app-container').style.display = 'flex';
+        
+        applyTheme(user.tier);
+        updateProfileUI();
+        document.getElementById('welcome-msg').innerText = `Добро пожаловать, ${user.name}!`;
+
+        if(user.role === 'teacher' || user.role === 'admin') document.getElementById('nav-teacher').style.display = 'flex';
+        
+        renderDashboard();
+        renderLibrary();
+        renderGames();
+        renderTasks();
+        renderChat();
+        renderRating();
+        renderShop();
+        renderInventory();
+        if(user.role === 'teacher' || user.role === 'admin') renderTeacherPanel();
+        
+        nav('dashboard');
+    }
+
+    function logout() { location.reload(); }
+
+    function applyTheme(tier) {
+        document.body.setAttribute('data-theme', tier);
+    }
+    
+    function forceTheme(val) {
+        document.body.setAttribute('data-theme', val);
+        showToast(`Тема изменена на: ${val}`, 'info');
+    }
+
+    // --- 4. UI ОБНОВЛЕНИЯ ---
+    function updateProfileUI() {
+        const u = DB.currentUser;
+        document.getElementById('u-name').innerText = u.name;
+        document.getElementById('u-class').innerText = u.role !== 'student' ? 'Администратор/Преподаватель' : `${u.classStr} Класс`;
+        document.getElementById('current-avatar').src = u.avatar;
+        document.getElementById('current-avatar').style = ASSETS.frames.find(f => f.id === u.currentFrame).style;
+        document.getElementById('u-role-badge').innerText = u.role === 'admin' ? 'Админ' : u.role === 'teacher' ? 'Учитель' : 'Ученик';
+        
+        document.getElementById('user-coins').innerText = u.coins;
+        document.getElementById('dash-score').innerText = u.score;
+        document.getElementById('dash-coins').innerText = u.coins;
+        document.getElementById('dash-tasks').innerText = u.tasksDone;
+        document.getElementById('dash-books').innerText = u.booksRead;
+        document.getElementById('dash-games').innerText = u.gamesPlayed;
+    }
+
+    function nav(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const targetIcon = document.querySelector(`.nav-item[onclick*="${screenId}"]`);
+        if(targetIcon) targetIcon.classList.add('active');
+    }
+
+    // --- 5. РЕНДЕРИНГ КОНТЕНТА ---
+    
+    // Dashboard
+    function renderDashboard() {
+        updateProfileUI();
+    }
+    
+    // Library
+    function renderLibrary() {
+        const grid = document.getElementById('library-grid');
+        grid.innerHTML = '';
+        const tier = DB.currentUser.tier;
+        document.getElementById('lib-tier-desc').innerText = `Книги подобранные для: ${tier.toUpperCase()}`;
+        
+        ASSETS.books[tier].forEach(book => {
+            grid.innerHTML += `
+            <div class="resource-card glass-panel card">
+                <div class="resource-icon">${book.icon}</div>
+                <div class="resource-title">${book.t}</div>
+                <div class="resource-meta">${book.cat} • ${book.pages} стр.</div>
+                <button class="btn-primary btn-hover" onclick="readBook('${book.t}', ${book.score}, ${book.coins})">Читать (${book.score} баллов)</button>
+            </div>`;
+        });
+    }
+
+    function readBook(title, score, coins) {
+        DB.currentUser.booksRead++;
+        DB.currentUser.score += score;
+        DB.currentUser.coins += coins;
+        saveUser();
+        showToast(`📖 Прочитано: ${title}! Получено +${score} баллов и +${coins} монет.`, 'success');
+    }
+
+    // Games
+    function renderGames() {
+        const grid = document.getElementById('games-grid');
+        grid.innerHTML = '';
+        const tier = DB.currentUser.tier;
+        
+        ASSETS.games[tier].forEach(game => {
+            grid.innerHTML += `
+            <div class="resource-card glass-panel card">
+                <div class="resource-icon">${game.icon}</div>
+                <div class="resource-title">${game.t}</div>
+                <div class="resource-meta">${game.cat}</div>
+                <button class="btn-primary btn-hover" onclick="playGame('${game.t}', ${game.score}, ${game.coins})">Играть (${game.score} баллов)</button>
+            </div>`;
+        });
+    }
+
+    function playGame(title, score, coins) {
+        DB.currentUser.gamesPlayed++;
+        DB.currentUser.score += score;
+        DB.currentUser.coins += coins;
+        saveUser();
+        showToast(`🎮 Игра завершена: ${title}! Получено +${score} баллов и +${coins} монет.`, 'success');
+    }
+
+    // Tasks
+    function renderTasks(filter = 'all') {
+        const list = document.getElementById('tasks-list');
+        list.innerHTML = '';
+        const tier = DB.currentUser.tier;
+        
+        const tasks = DB.tasks.filter(t => t.tier === 'all' || t.tier === tier);
+        
+        if(tasks.length === 0) list.innerHTML = '<p style="text-align:center; opacity:0.6; padding: 20px;">Нет активных заданий</p>';
+
+        let activeCount = 0;
+
+        tasks.forEach(task => {
+            const isDone = task.completedBy.includes(DB.currentUser.id);
+            if(filter === 'active' && isDone) return;
+            if(filter === 'completed' && !isDone) return;
+            if(!isDone) activeCount++;
+
+            list.innerHTML += `
+            <div class="task-item glass-panel" onclick="toggleTask(${task.id})">
+                <div class="task-checkbox ${isDone ? 'checked' : ''}"></div>
+                <div class="task-info">
+                    <div class="task-title" style="${isDone ? 'text-decoration:line-through; opacity:0.6' : ''}">${task.title}</div>
+                    <div class="task-meta">${task.desc}</div>
+                </div>
+                <div class="task-priority priority-${task.priority}">${task.priority.toUpperCase()}</div>
+            </div>`;
+        });
+        
+        const badge = document.getElementById('tasks-badge');
+        if(activeCount > 0) { badge.style.display = 'flex'; badge.innerText = activeCount; } 
+        else badge.style.display = 'none';
+    }
+
+    function toggleTask(id) {
+        const task = DB.tasks.find(t => t.id == id);
+        const uid = DB.currentUser.id;
+        
+        if(!task) return;
+
+        if(task.completedBy.includes(uid)) {
+            // Immutable for simplicity in this demo
+            showToast('Задание уже выполнено!', 'info');
+            return; 
+        } else {
+            task.completedBy.push(uid);
+            DB.currentUser.tasksDone++;
+            DB.currentUser.score += 50; 
+            DB.currentUser.coins += 20; 
+            showToast('✅ Задание выполнено! +50 баллов, +20 монет.', 'success');
+        }
+        saveDB();
+        saveUser();
+        renderTasks();
+    }
+    
+    function filterTasks(type) { renderTasks(type); }
+
+    // Chat
+    function renderChat() {
+        const box = document.getElementById('chat-box');
+        box.innerHTML = '';
+        const msgs = DB.chat.filter(m => m.tier === DB.currentUser.tier || DB.currentUser.role !== 'student');
+        
+        msgs.forEach(m => {
+            const isOwn = m.senderId === DB.currentUser.id;
+            const date = new Date(m.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            box.innerHTML += `
+            <div class="msg ${isOwn ? 'msg-own' : 'msg-other'}">
+                <div class="msg-sender">${m.senderName}</div>
+                ${m.text}
+                <span class="msg-time">${date}</span>
+            </div>`;
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMsg() {
+        const input = document.getElementById('chat-input');
+        const txt = input.value.trim();
+        if(!txt) return;
+        
+        DB.chat.push({
+            senderId: DB.currentUser.id,
+            senderName: DB.currentUser.name,
+            tier: DB.currentUser.tier,
+            text: txt,
+            time: Date.now()
+        });
+        saveDB();
+        input.value = '';
+        renderChat();
+    }
+
+    // Rating
+    function renderRating() {
+        const list = document.getElementById('rating-list');
+        list.innerHTML = '';
+        
+        const sortedUsers = [...DB.users].filter(u => u.role === 'student').sort((a,b) => b.score - a.score);
+        
+        sortedUsers.forEach((u, idx) => {
+            let rank = idx + 1;
+            let badgeClass = rank === 1 ? 'rank-gold' : rank === 2 ? 'rank-silver' : rank === 3 ? 'rank-bronze' : '';
+            
+            list.innerHTML += `
+            <div class="leaderboard-item card glass-panel" style="display:flex; align-items:center; gap: 15px; margin-bottom: 10px; ${u.id === DB.currentUser.id ? 'border: 3px solid var(--primary);' : ''}">
+                <div style="font-size: 1.5rem; font-weight: 900; width: 40px; text-align: center;" class="${badgeClass}">#${rank}</div>
+                <img src="${u.avatar}" class="avatar-circle" style="width:50px; height:50px; border-width: 2px;">
+                <div style="flex: 1;">
+                    <div class="leaderboard-name" style="font-weight: 700;">${u.name} ${u.id === DB.currentUser.id ? '(Вы)' : ''}</div>
+                    <div class="leaderboard-class" style="font-size: 0.9rem; opacity: 0.8;">${u.classStr} класс</div>
+                </div>
+                <div class="leaderboard-score" style="font-weight: 800; color: var(--success);">⭐ ${u.score}</div>
+            </div>`;
+        });
+        
+        const myRank = sortedUsers.findIndex(u => u.id === DB.currentUser.id) + 1;
+        document.getElementById('profile-rank').innerText = `#${myRank > 0 ? myRank : '-'}`;
+        document.getElementById('profile-score').innerText = DB.currentUser.score;
+        document.getElementById('profile-coins').innerText = DB.currentUser.coins;
+    }
+
+    // Shop
+    function renderShop() {
+        const grid = document.getElementById('shop-grid');
+        grid.innerHTML = '';
+        const inventory = DB.currentUser.inventory;
+
+        ASSETS.shopItems.forEach(item => {
+            const isOwned = inventory.includes(item.id);
+            let btn;
+
+            if (isOwned) {
+                btn = `<button class="btn-secondary" disabled>Куплено</button>`;
+            } else if (DB.currentUser.coins >= item.cost) {
+                btn = `<button class="btn-primary btn-hover" onclick="buyItem('${item.id}', ${item.cost})">Купить</button>`;
+            } else {
+                btn = `<button class="btn-danger" disabled>Не хватает монет</button>`;
+            }
+
+            const visual = item.type === 'avatar' ? `<img src="${item.src}" style="width: 70px; height: 70px; border-radius: 50%;">` :
+                           item.type === 'frame' ? `<div style="width: 70px; height: 70px; border-radius: 50%; margin: 0 auto; border: 3px solid #ccc; display: flex; align-items: center; justify-content: center; ${ASSETS.frames.find(f => f.id === item.frameId).style}">🖼️</div>` : '';
+
+            grid.innerHTML += `
+            <div class="item-card card">
+                ${visual}
+                <div class="resource-title" style="margin-top: 10px;">${item.name}</div>
+                <div class="coin-value" style="margin-bottom: 15px;"><i class="fas fa-coins icon-coin"></i> ${item.cost}</div>
+                ${btn}
+            </div>`;
+        });
+    }
+
+    function buyItem(itemId, cost) {
+        if (DB.currentUser.coins < cost) return showToast('Не хватает SchoolCoins!', 'danger');
+
+        DB.currentUser.coins -= cost;
+        DB.currentUser.inventory.push(itemId);
+        
+        saveUser();
+        renderShop();
+        renderInventory();
+        showToast(`🎉 Куплено! -${cost} монет. Предмет добавлен в инвентарь.`, 'success');
+    }
+
+    // Inventory
+    function renderInventory() {
+        const invAvatars = document.getElementById('inventory-avatars');
+        const invFrames = document.getElementById('inventory-frames');
+        invAvatars.innerHTML = '';
+        invFrames.innerHTML = '';
+
+        // Аватары
+        const availableAvatars = ASSETS.avatars.concat(ASSETS.shopItems.filter(i => i.type === 'avatar' && DB.currentUser.inventory.includes(i.id)).map(i => i.src));
+        availableAvatars.forEach(src => {
+            const isCurrent = DB.currentUser.avatar === src;
+            invAvatars.innerHTML += `
+            <img src="${src}" class="avatar-circle" 
+                 style="width: 80px; height: 80px; margin: 10px; cursor:pointer; 
+                        ${isCurrent ? 'border: 5px solid var(--secondary);' : 'border: 3px solid var(--border);'}"
+                 onclick="applyAvatar('${src}')">`;
+        });
+
+        // Рамки
+        const availableFrames = ASSETS.frames.filter(f => f.initial || DB.currentUser.inventory.some(i => i.type === 'frame' && i.frameId === f.id));
+        availableFrames.forEach(frame => {
+            const isCurrent = DB.currentUser.currentFrame === frame.id;
+            invFrames.innerHTML += `
+            <div class="item-card card" style="display:inline-block; width: 150px; margin: 10px; cursor: pointer; ${isCurrent ? 'border: 3px solid var(--secondary);' : ''}" 
+                 onclick="applyFrame(${frame.id})">
+                <div style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto; border: 3px solid var(--text-main); ${frame.style}"></div>
+                <div style="font-weight: 600; margin-top: 10px;">${frame.name}</div>
+                <div style="font-size: 0.8rem; opacity: 0.7;">${isCurrent ? 'Активно' : 'Применить'}</div>
+            </div>`;
+        });
+    }
+
+    function applyAvatar(src) {
+        DB.currentUser.avatar = src;
+        saveUser();
+        renderInventory();
+        showToast('Аватар применен!', 'info');
+    }
+
+    function applyFrame(id) {
+        DB.currentUser.currentFrame = id;
+        saveUser();
+        renderInventory();
+        showToast('Рамка профиля применена!', 'info');
+    }
+
+    // Teacher/Admin Panel
+    function renderTeacherPanel() {
+        const list = document.getElementById('teacher-list');
+        list.innerHTML = '';
+        
+        const students = DB.users.filter(u => u.role === 'student');
+        students.forEach(s => {
+            list.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.1); padding:10px 0;">
+                <div><b>${s.name}</b> (${s.classStr}) - ID: ${s.id}</div>
+                <div>⭐ ${s.score} | <i class="fas fa-coins icon-coin"></i> ${s.coins}</div>
+            </div>`;
+        });
+
+        document.getElementById('admin-user-count').innerText = DB.users.length;
+        document.getElementById('admin-tasks-total').innerText = DB.users.reduce((acc, u) => acc + u.tasksDone, 0);
+    }
+
+    function createTask() {
+        const title = document.getElementById('task-title').value;
+        const desc = document.getElementById('task-desc').value;
+        const tier = document.getElementById('task-tier').value;
+        const prio = document.getElementById('task-prio').value;
+        
+        if(!title) return showToast('Введите название задания!', 'danger');
+        
+        DB.tasks.push({
+            id: Date.now(),
+            title, desc, tier, priority: prio,
+            completedBy: []
+        });
+        saveDB();
+        showToast(`✅ Задание "${title}" создано для ${tier === 'all' ? 'всех' : tier} классов.`, 'success');
+        renderTasks();
+    }
+
+    // --- 6. МОДАЛЬНЫЕ ОКНА ---
+    function showProfile() {
+        const modal = document.getElementById('profile-modal');
+        const gridAvatars = document.getElementById('avatar-selection');
+        const gridFrames = document.getElementById('frame-selection');
+        
+        gridAvatars.innerHTML = '';
+        gridFrames.innerHTML = '';
+
+        // Аватары
+        const availableAvatars = ASSETS.avatars.concat(ASSETS.shopItems.filter(i => i.type === 'avatar' && DB.currentUser.inventory.includes(i.id)).map(i => i.src));
+        availableAvatars.forEach(src => {
+            const isCurrent = DB.currentUser.avatar === src;
+            gridAvatars.innerHTML += `<img src="${src}" class="avatar-circle" 
+                style="width:60px; height:60px; cursor:pointer; margin: 5px; ${isCurrent ? 'border: 4px solid var(--secondary);' : ''}" 
+                onclick="selectProfileAvatar('${src}')">`;
+        });
+
+        // Рамки
+        const availableFrames = ASSETS.frames.filter(f => f.initial || DB.currentUser.inventory.some(i => i.type === 'frame' && i.frameId === f.id));
+        availableFrames.forEach(frame => {
+            const isCurrent = DB.currentUser.currentFrame === frame.id;
+            gridFrames.innerHTML += `
+            <div style="text-align:center; padding: 5px; border: ${isCurrent ? '2px solid var(--secondary)' : '1px solid var(--border)'}; border-radius: var(--radius-sm); cursor: pointer;" onclick="selectProfileFrame(${frame.id})">
+                <div style="width: 40px; height: 40px; border-radius: 50%; margin: 5px auto; border: 3px solid var(--text-main); ${frame.style}"></div>
+                <div style="font-size: 0.8rem; font-weight: 600;">${frame.name}</div>
+            </div>`;
+        });
+
+        document.getElementById('profile-name').innerText = DB.currentUser.name;
+        document.getElementById('profile-class').innerText = DB.currentUser.classStr;
+        document.getElementById('profile-avatar').src = DB.currentUser.avatar;
+        document.getElementById('profile-avatar').style = ASSETS.frames.find(f => f.id === DB.currentUser.currentFrame).style + 'width: 120px; height: 120px; margin: 0 auto; border-width: 5px;';
+        document.getElementById('profile-role').innerText = DB.currentUser.role === 'admin' ? 'Админ' : DB.currentUser.role === 'teacher' ? 'Учитель' : 'Ученик';
+        document.getElementById('profile-score').innerText = DB.currentUser.score;
+        document.getElementById('profile-coins').innerText = DB.currentUser.coins;
+        
+        modal.classList.add('active');
+    }
+
+    let tempAvatar = DB.currentUser ? DB.currentUser.avatar : ASSETS.avatars[0];
+    let tempFrame = DB.currentUser ? DB.currentUser.currentFrame : 1;
+
+    function selectProfileAvatar(src) {
+        tempAvatar = src;
+        document.getElementById('profile-avatar').src = src;
+    }
+
+    function selectProfileFrame(id) {
+        tempFrame = id;
+        document.getElementById('profile-avatar').style = ASSETS.frames.find(f => f.id === id).style + 'width: 120px; height: 120px; margin: 0 auto; border-width: 5px;';
+    }
+
+    function saveProfile() {
+        DB.currentUser.avatar = tempAvatar;
+        DB.currentUser.currentFrame = tempFrame;
+        saveUser();
+        showToast('Профиль обновлен и применен!', 'success');
+        closeModal('profile-modal');
+    }
+
+    function showSettings() {
+        document.getElementById('settings-modal').classList.add('active');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    // --- 7. ПОИСК ---
+    function searchContent(type) {
+        const inputId = type === 'lib' ? 'lib-search' : 'game-search';
+        const gridId = type === 'lib' ? 'library-grid' : 'games-grid';
+        const val = document.getElementById(inputId).value.toLowerCase();
+        const items = document.querySelectorAll(`#${gridId} .resource-card`);
+
+        items.forEach(item => {
+            const txt = item.innerText.toLowerCase();
+            item.style.display = txt.includes(val) ? 'block' : 'none';
+        });
+    }
+
+</script>
+</body>
+</html>
